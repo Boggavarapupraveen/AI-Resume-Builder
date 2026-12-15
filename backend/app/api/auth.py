@@ -32,7 +32,7 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
 
-    token = create_access_token({"sub": str(user.id), "email": user.email})
+    token = create_access_token({"sub": str(user.id), "email": user.email, "name": user.name})
     return TokenResponse(access_token=token, user=UserOut.model_validate(user))
 
 
@@ -45,7 +45,7 @@ def login(payload: UserLogin, db: Session = Depends(get_db)):
             detail="Invalid email or password.",
         )
 
-    token = create_access_token({"sub": str(user.id), "email": user.email})
+    token = create_access_token({"sub": str(user.id), "email": user.email, "name": user.name})
     return TokenResponse(access_token=token, user=UserOut.model_validate(user))
 
 

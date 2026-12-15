@@ -68,10 +68,29 @@ def get_current_user(
         )
     user = db.query(User).filter(User.id == user_id_int).first()
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found",
-        )
+        # On Vercel serverless without external PostgreSQL, /tmp SQLite is per-instance.
+        # If the JWT is validly signed and carries email, sync the user row into this instance's /tmp DB.
+        import os
+        from app.core.database import database_url
+
+        token_email = payload.get("email")
+        if os.environ.get("VERCEL") and database_url.startswith("sqlite") and token_email:
+            user = db.query(User).filter(User.email == token_email).first()
+            if not user:
+                user = User(
+                    id=user_id_int,
+                    name=payload.get("name") or token_email.split("@")[0],
+                    email=token_email,
+                    password_hash=get_password_hash("vercel-ephemeral-session"),
+                )
+                db.add(user)
+                db.commit()
+                db.refresh(user)
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User not found",
+            )
     return user
 
 
