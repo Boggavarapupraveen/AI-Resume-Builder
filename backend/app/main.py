@@ -1,3 +1,11 @@
+import sys
+from pathlib import Path
+
+# Ensure backend/ is on sys.path when imported from repo root (e.g., Vercel)
+_BACKEND_DIR = str(Path(__file__).resolve().parent.parent)
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
