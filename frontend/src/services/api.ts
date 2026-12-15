@@ -9,7 +9,9 @@ import type {
   User,
 } from '../types';
 
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+const API_BASE = (
+  import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:8000')
+).replace(/\/$/, '');
 
 function getToken(): string | null {
   return localStorage.getItem('arb_token');
